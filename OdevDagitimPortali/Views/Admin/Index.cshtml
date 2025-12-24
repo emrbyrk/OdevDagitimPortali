@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "Yönetici Paneli";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">
+        <i class="fas fa-tachometer-alt"></i> Yönetici Paneli
+    </h2>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h5><i class="fas fa-tasks"></i> Ödev</h5>
+                    <h2 class="mb-0">@ViewBag.OdevSayisi</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h5><i class="fas fa-users"></i> Öğrenci</h5>
+                    <h2 class="mb-0">@ViewBag.OgrenciSayisi</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h5><i class="fas fa-list"></i> Konu</h5>
+                    <h2 class="mb-0">@ViewBag.KonuSayisi</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h5><i class="fas fa-check-circle"></i> Atanan</h5>
+                    <h2 class="mb-0">@ViewBag.AtananKonuSayisi</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Hızlı Erişim</h5>
+                </div>
+                <div class="card-body">
+                    <a asp-action="Odevler" class="btn btn-primary btn-lg btn-block mb-2">
+                        <i class="fas fa-tasks"></i> Ödev Yönetimi
+                    </a>
+                    <a asp-action="ProjeKonulari" class="btn btn-success btn-lg btn-block mb-2">
+                        <i class="fas fa-list"></i> Proje Konuları
+                    </a>
+                    <a asp-action="Ogrenciler" class="btn btn-info btn-lg btn-block">
+                        <i class="fas fa-users"></i> Öğrenci Listesi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

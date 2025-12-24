@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="jumbotron bg-primary text-white">
+    <h1 class="display-4">
+        <i class="fas fa-graduation-cap"></i> Ödev Dağıtım Portalı
+    </h1>
+    <p class="lead">İnternet Programcılığı I Dersi - Proje Ödevi Hazırlama Yönergesi</p>
+    <hr class="my-4 bg-white">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p>Hoş geldiniz, <strong>@User.Identity.Name</strong>!</p>
+        <a class="btn btn-light btn-lg" asp-action="Odevlerim">
+            <i class="fas fa-clipboard-list"></i> Ödevlerime Git
+        </a>
+    }
+    else
+    {
+        <p>Ödevlerinizi görmek ve proje konusu seçmek için giriş yapın.</p>
+        <a class="btn btn-light btn-lg mr-2" asp-controller="Account" asp-action="Login">
+            <i class="fas fa-sign-in-alt"></i> Giriş Yap
+        </a>
+        <a class="btn btn-success btn-lg" asp-controller="Account" asp-action="Register">
+            <i class="fas fa-user-plus"></i> Kayıt Ol
+        </a>
+    }
+</div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list"></i> Atanmış Ödevlerim
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Odevlerim != null && ViewBag.Odevlerim.Count > 0)
+                    {
+                        <div class="row">
+                            @foreach (var odev in ViewBag.Odevlerim)
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-primary">
+                                        <div class="card-body">
+                                            <h5 class="card-title">@odev.Baslik</h5>
+                                            <p class="card-text">@odev.Aciklama.Substring(0, Math.Min(100, odev.Aciklama.Length))...</p>
+                                            <p class="mb-2">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar"></i> Teslim: @odev.TeslimTarihi.ToString("dd.MM.yyyy")
+                                                </small>
+                                            </p>
+                                            @if (odev.TeslimTarihi < DateTime.Now)
+                                            {
+                                                <span class="badge badge-danger">Süre Doldu</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-success">Aktif</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-info-circle"></i> Henüz size atanmış bir ödev bulunmuyor.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clipboard-list fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Ödev Takibi</h5>
+                    <p class="card-text">Size atanan ödevleri görüntüleyin ve takip edin.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-project-diagram fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Proje Konusu Seçimi</h5>
+                    <p class="card-text">Öğrenci numaranıza göre proje konusu seçin.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-calendar-check fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Teslim Tarihleri</h5>
+                    <p class="card-text">Ödev teslim tarihlerini takip edin.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,25 @@
+﻿@model OdevDagitimPortali.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<div class="container mt-5">
+    <div class="text-center">
+        <h1 class="display-1 text-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+        </h1>
+        <h2 class="display-4">Bir Hata Oluştu</h2>
+        <p class="lead">Üzgünüz, bir şeyler ters gitti.</p>
+
+        @if (Model?.ShowRequestId == true)
+        {
+            <p>
+                <strong>İstek ID:</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+            <i class="fas fa-home"></i> Ana Sayfaya Dön
+        </a>
+    </div>
+</div>

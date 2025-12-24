@@ -1,0 +1,110 @@
+﻿@model IEnumerable<OdevDagitimPortali.Models.Sube>
+@{
+    ViewData["Title"] = "Şube Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-building"></i> Şube Yönetimi</h2>
+    <a asp-action="SubeEkle" class="btn btn-success">
+        <i class="fas fa-plus"></i> Yeni Şube Ekle
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Şube Adı</th>
+                            <th>Açıklama</th>
+                            <th>Öğrenci Sayısı</th>
+                            <th>Ödev Sayısı</th>
+                            <th>Oluşturma Tarihi</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sube in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong><i class="fas fa-building"></i> @sube.Ad</strong>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(sube.Aciklama))
+                                    {
+                                        @sube.Aciklama.Substring(0, Math.Min(50, sube.Aciklama.Length))
+                                        @(sube.Aciklama.Length > 50 ? "..." : "")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge badge-info badge-pill">
+                                        <i class="fas fa-users"></i> @sube.Ogrenciler.Count
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-primary badge-pill">
+                                        <i class="fas fa-tasks"></i> @sube.Odevler.Count
+                                    </span>
+                                </td>
+                                <td>@sube.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (sube.Aktif)
+                                    {
+                                        <span class="badge badge-success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Pasif</span>
+                                    }
+                                </td>
+                                <td>
+                                    <form asp-action="SubeSil" asp-route-id="@sube.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu şubeyi silmek istediğinizden emin misiniz? Şubedeki tüm öğrenciler ve ödevler etkilenecek!');">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Sil">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="alert alert-info mb-0">
+                            <strong>Toplam Şube:</strong> @Model.Count()
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-success mb-0">
+                            <strong>Toplam Öğrenci:</strong> @Model.Sum(s => s.Ogrenciler.Count)
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-primary mb-0">
+                            <strong>Aktif Şube:</strong> @Model.Count(s => s.Aktif)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Henüz şube eklenmemiş.
+            </div>
+        }
+    </div>
+</div>

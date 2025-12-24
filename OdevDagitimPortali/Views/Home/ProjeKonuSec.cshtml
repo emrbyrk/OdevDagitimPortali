@@ -1,0 +1,61 @@
+﻿@* Views/Home/ProjeKonuSec.cshtml *@
+@model IEnumerable<OdevDagitimPortali.Models.ProjeKonusu>
+@{
+    ViewData["Title"] = "Proje Konusu Seç";
+}
+
+<h2 class="mb-4"><i class="fas fa-project-diagram"></i> Proje Konusu Seç</h2>
+
+@if (ViewBag.SeciliKonu != null)
+{
+    <div class="alert alert-success">
+        <h5><i class="fas fa-check-circle"></i> Seçtiğiniz Proje Konusu:</h5>
+        <h4>@ViewBag.SeciliKonu.Konu</h4>
+        @if (!string.IsNullOrEmpty(ViewBag.SeciliKonu.Aciklama))
+        {
+            <p class="mb-0">@ViewBag.SeciliKonu.Aciklama</p>
+        }
+    </div>
+}
+else
+{
+    @if (Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Lütfen aşağıdaki listeden bir proje konusu seçiniz.
+            Her öğrenci yalnızca <strong>bir konu</strong> seçebilir.
+        </div>
+
+        <div class="row">
+            @foreach (var konu in Model)
+            {
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">@konu.Konu</h5>
+                            @if (!string.IsNullOrEmpty(konu.Aciklama))
+                            {
+                                <p class="card-text">@konu.Aciklama</p>
+                            }
+                            <form asp-action="KonuSec" method="post" class="d-inline">
+                                <input type="hidden" name="konuId" value="@konu.Id" />
+                                <button type="submit" class="btn btn-success btn-block"
+                                        onclick="return confirm('Bu konuyu seçmek istediğinizden emin misiniz?')">
+                                    <i class="fas fa-check"></i> Bu Konuyu Seç
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> Şu anda müsait proje konusu bulunmamaktadır.
+            Lütfen daha sonra tekrar kontrol ediniz.
+        </div>
+    }
+}
+

@@ -1,0 +1,215 @@
+﻿@model IEnumerable<OdevDagitimPortali.Models.Odev>
+@{
+    ViewData["Title"] = "Ödev Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-tasks"></i> Ödev Yönetimi</h2>
+    <a asp-action="OdevEkle" class="btn btn-success">
+        <i class="fas fa-plus"></i> Yeni Ödev Ekle
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Başlık</th>
+                            <th>Öğrenci</th>
+                            <th>Teslim Tarihi</th>
+                            <th>Durum</th>
+                            <th>GitHub</th>
+                            <th>Teslim Zamanı</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var odev in Model)
+                        {
+                            var surenDoldu = odev.TeslimTarihi < DateTime.Now;
+                            var gecikmeliTeslim = odev.TeslimEdildi && odev.TeslimEdilmeTarihi > odev.TeslimTarihi;
+
+                            <tr class="@(odev.TeslimEdildi ? "table-success" : (surenDoldu ? "table-danger" : ""))">
+                                <td>
+                                    <strong>@odev.Baslik</strong>
+                                    <br>
+                                    <small class="text-muted">@odev.Aciklama.Substring(0, Math.Min(50, odev.Aciklama.Length))...</small>
+                                </td>
+                                <td>
+                                    @if (odev.Kullanici != null)
+                                    {
+                                        <i class="fas fa-user"></i> 
+                                        @odev.Kullanici.AdSoyad
+                                        <br>
+                                        <small class="text-muted">@odev.Kullanici.Email</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Atanmadı</span>
+                                    }
+                                </td>
+                                <td>
+                                    <i class="fas fa-calendar"></i> @odev.TeslimTarihi.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                                <td>
+                                    @if (odev.TeslimEdildi)
+                                    {
+                                        if (gecikmeliTeslim)
+                                        {
+                                            <span class="badge badge-warning">
+                                                <i class="fas fa-exclamation-triangle"></i> Gecikmeli
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-success">
+                                                <i class="fas fa-check"></i> Teslim Edildi
+                                            </span>
+                                        }
+                                    }
+                                    else if (surenDoldu)
+                                    {
+                                        <span class="badge badge-danger">
+                                            <i class="fas fa-times"></i> Süre Doldu
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        var kalanGun = (odev.TeslimTarihi - DateTime.Now).Days;
+                                        <span class="badge badge-info">
+                                            <i class="fas fa-clock"></i> @kalanGun gün kaldı
+                                        </span>
+                                    }
+                                    <br>
+                                    @if (odev.Aktif)
+                                    {
+                                        <span class="badge badge-primary mt-1">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary mt-1">Pasif</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (odev.TeslimEdildi && !string.IsNullOrEmpty(odev.GithubLinki))
+                                    {
+                                        <a href="@odev.GithubLinki" target="_blank" class="btn btn-sm btn-dark">
+                                            <i class="fab fa-github"></i> Görüntüle
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (odev.TeslimEdilmeTarihi.HasValue)
+                                    {
+                                        <small>
+                                            @odev.TeslimEdilmeTarihi?.ToString("dd.MM.yyyy HH:mm")
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="OdevDuzenle" asp-route-id="@odev.Id" class="btn btn-sm btn-primary" title="Düzenle">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-danger btnOdevSil" data-id="@odev.Id" title="Sil">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="alert alert-success mb-0">
+                            <strong>Teslim Edildi:</strong> @Model.Count(o => o.TeslimEdildi)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="alert alert-danger mb-0">
+                            <strong>Süre Doldu:</strong> @Model.Count(o => !o.TeslimEdildi && o.TeslimTarihi < DateTime.Now)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="alert alert-info mb-0">
+                            <strong>Bekliyor:</strong> @Model.Count(o => !o.TeslimEdildi && o.TeslimTarihi >= DateTime.Now)
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="alert alert-primary mb-0">
+                            <strong>Toplam:</strong> @Model.Count()
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Henüz ödev eklenmemiş.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // AJAX ile ödev silme
+            $('.btnOdevSil').click(function() {
+                var odevId = $(this).data('id');
+                var row = $(this).closest('tr');
+
+                if (confirm('Bu ödevi silmek istediğinizden emin misiniz?')) {
+                    $.ajax({
+                        url: '@Url.Action("OdevSil", "Admin")',
+                        type: 'POST',
+                        data: { id: odevId },
+                        success: function(response) {
+                            if (response.success) {
+                                row.fadeOut(500, function() {
+                                    $(this).remove();
+                                });
+                                showAlert('success', response.message);
+                            } else {
+                                showAlert('danger', response.message);
+                            }
+                        },
+                        error: function() {
+                            showAlert('danger', 'Bir hata oluştu!');
+                        }
+                    });
+                }
+            });
+
+            function showAlert(type, message) {
+                var alertHtml = '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+                    '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + message +
+                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                    '</div>';
+
+                $('.card').before(alertHtml);
+
+                setTimeout(function() {
+                    $('.alert').fadeOut(500, function() {
+                        $(this).remove();
+                    });
+                }, 3000);
+            }
+        });
+    </script>
+}

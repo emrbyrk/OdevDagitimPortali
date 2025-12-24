@@ -1,0 +1,97 @@
+﻿@model IEnumerable<OdevDagitimPortali.Models.Odev>
+@{
+    ViewData["Title"] = "Ödevlerim";
+}
+
+<h2 class="mb-4"><i class="fas fa-clipboard-list"></i> Ödevlerim</h2>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var odev in Model)
+        {
+            var kalanGun = (odev.TeslimTarihi - DateTime.Now).Days;
+            var surenDoldu = odev.TeslimTarihi < DateTime.Now;
+            var cardClass = surenDoldu ? "border-danger" : (odev.TeslimEdildi ? "border-success" : "border-warning");
+
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 @cardClass">
+                    <div class="card-header @(surenDoldu ? "bg-danger text-white" : (odev.TeslimEdildi ? "bg-success text-white" : "bg-warning text-dark"))">
+                        <h5 class="mb-0">
+                            @odev.Baslik
+                            @if (odev.TeslimEdildi)
+                            {
+                                <span class="badge badge-light float-right">
+                                    <i class="fas fa-check"></i> Teslim Edildi
+                                </span>
+                            }
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">@odev.Aciklama</p>
+                        <hr>
+
+                        <p class="mb-2">
+                            <i class="fas fa-calendar-plus"></i> <strong>Oluşturulma:</strong>
+                            @odev.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-calendar-check"></i> <strong>Son Teslim:</strong>
+                            @odev.TeslimTarihi.ToString("dd.MM.yyyy HH:mm")
+                        </p>
+
+                        @if (odev.TeslimEdildi)
+                        {
+                            <p class="mb-2">
+                                <i class="fas fa-check-circle text-success"></i> <strong>Teslim Edilme:</strong>
+                                @odev.TeslimEdilmeTarihi?.ToString("dd.MM.yyyy HH:mm")
+                            </p>
+                            <p class="mb-0">
+                                <i class="fab fa-github"></i> <strong>GitHub:</strong>
+                                <a href="@odev.GithubLinki" target="_blank" class="text-primary">@odev.GithubLinki</a>
+                            </p>
+                        }
+                        else if (surenDoldu)
+                        {
+                            <span class="badge badge-danger badge-pill">
+                                <i class="fas fa-times"></i> Süre Doldu!
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-warning badge-pill">
+                                <i class="fas fa-clock"></i> @kalanGun gün kaldı
+                            </span>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        @if (!odev.TeslimEdildi && !surenDoldu)
+                        {
+                            <a asp-action="OdevDetay" asp-route-id="@odev.Id" class="btn btn-primary btn-block">
+                                <i class="fas fa-upload"></i> Teslim Et
+                            </a>
+                        }
+                        else if (odev.TeslimEdildi)
+                        {
+                            <button class="btn btn-success btn-block" disabled>
+                                <i class="fas fa-check"></i> Teslim Edildi
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-danger btn-block" disabled>
+                                <i class="fas fa-times"></i> Süre Doldu
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Size henüz atanmış bir ödev bulunmuyor.
+    </div>
+}
